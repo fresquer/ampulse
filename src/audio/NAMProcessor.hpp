@@ -1,30 +1,32 @@
 #pragma once
 #include <atomic>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
 
 namespace nam { class DSP; }
 
-// Owns NAM model loading. Thread-safe swap pattern:
-//   worker thread loads -> stores in pending_ ->
-//   GUI calls swap_pending() -> audio reads current_model in AppState
 class NAMProcessor {
 public:
     NAMProcessor() = default;
     ~NAMProcessor();
 
-    // Start async load; returns immediately. Call swap_pending() to apply.
     void load_async(const std::string& path, double sample_rate);
 
-    // If a freshly loaded model is waiting, swap it into dst and return old.
-    // Call from GUI thread only. Returns the retired model (delete it).
-    nam::DSP* swap_pending(std::atomic<nam::DSP*>& dst);
+    // Called from GUI thread. Returns true if a new model was swapped in.
+    // Deletes any previous model. On failure, sets error string.
+    bool swap_pending(std::atomic<nam::DSP*>& dst);
 
-    bool is_loading() const { return loading_.load(std::memory_order_relaxed); }
+    bool        is_loading()  const { return loading_.load(std::memory_order_relaxed); }
+    bool        has_error()   const { return has_error_.load(std::memory_order_relaxed); }
+    std::string last_error()  const { std::lock_guard<std::mutex> g(err_mutex_); return last_error_; }
 
 private:
     std::atomic<nam::DSP*> pending_{nullptr};
     std::atomic<bool>      loading_{false};
+    std::atomic<bool>      has_error_{false};
+    mutable std::mutex     err_mutex_;
+    std::string            last_error_;
     std::thread            worker_;
 };

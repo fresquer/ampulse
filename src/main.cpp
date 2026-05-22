@@ -11,9 +11,9 @@ int main() {
         AudioEngine engine(state);
         MainWindow  window(state, engine);
 
-        std::printf("guitar-hero  |  SR=%d Hz  |  buffer=%d frames\n",
+        std::printf("Ampulse  |  SR=%d Hz  |  buffer=%d frames\n",
             engine.sample_rate(), engine.buffer_size());
-        std::printf("Conecta los puertos JACK con pw-jack o qpwgraph.\n");
+        std::printf("Usa el botón [AUDIO] para conectar puertos JACK.\n");
 
         while (!window.should_close())
             window.render_frame();

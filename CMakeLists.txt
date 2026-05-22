@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(guitar-hero CXX C)
+project(ampulse CXX C)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_C_STANDARD   11)
 
@@ -44,33 +44,30 @@ target_include_directories(imgui PUBLIC
     deps/imgui/backends)
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
 
-# ── tinyfiledialogs ───────────────────────────────────────────────────────────
-add_library(tinyfd STATIC deps/tinyfiledialogs/tinyfiledialogs.c)
-target_include_directories(tinyfd PUBLIC deps/tinyfiledialogs)
-
 # ── Ejecutable principal ──────────────────────────────────────────────────────
-add_executable(guitar-hero
+add_executable(ampulse
     src/main.cpp
     src/audio/AudioEngine.cpp
     src/audio/NAMProcessor.cpp
     src/audio/IREngine.cpp
     src/ui/MainWindow.cpp)
 
-target_include_directories(guitar-hero PRIVATE src)
+target_include_directories(ampulse PRIVATE src)
 
-target_compile_definitions(guitar-hero PRIVATE NAM_SAMPLE_FLOAT)
+target_compile_definitions(ampulse PRIVATE NAM_SAMPLE_FLOAT)
 
-target_link_libraries(guitar-hero PRIVATE
-    NAM
+target_link_libraries(ampulse PRIVATE
+    # --whole-archive evita que el linker descarte los objetos de wavenet/lstm/etc.
+    # que se registran via inicializadores estáticos en ConfigParserRegistry.
+    "$<LINK_LIBRARY:WHOLE_ARCHIVE,NAM>"
     imgui
-    tinyfd
     ${JACK_LIBRARIES}
     ${SNDFILE_LIBRARIES}
     ${ZITA_LIB})
 
-target_include_directories(guitar-hero PRIVATE
+target_include_directories(ampulse PRIVATE
     ${JACK_INCLUDE_DIRS}
     ${SNDFILE_INCLUDE_DIRS}
     ${ZITA_INCLUDE_DIR})
 
-target_compile_options(guitar-hero PRIVATE -O3 -ffast-math)
+target_compile_options(ampulse PRIVATE -O3 -ffast-math)

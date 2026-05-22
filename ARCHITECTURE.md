@@ -1,4 +1,4 @@
-# Guitar Hero — Standalone NAM + IR Host para Linux
+# Ampulse — Standalone NAM + IR Host para Linux
 
 Aplicación mínima de host de guitarra/bajo para Arch Linux.
 Sin DAW, sin VST hosting general. Solo NAM + IR + baja latencia.
@@ -70,7 +70,7 @@ usando `std::atomic<T*>` con un patrón de double-buffer.
 ## Estructura de directorios
 
 ```
-guitar-hero/
+ampulse/
 ├── CMakeLists.txt
 ├── ARCHITECTURE.md             ← este archivo
 ├── deps/
@@ -95,7 +95,7 @@ guitar-hero/
 
 ```cmake
 cmake_minimum_required(VERSION 3.20)
-project(guitar-hero CXX)
+project(ampulse CXX)
 set(CMAKE_CXX_STANDARD 20)
 
 find_package(PkgConfig REQUIRED)
@@ -117,16 +117,16 @@ add_library(imgui STATIC
 target_include_directories(imgui PUBLIC deps/imgui deps/imgui/backends)
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
 
-add_executable(guitar-hero
+add_executable(ampulse
     src/main.cpp
     src/audio/AudioEngine.cpp
     src/audio/NAMProcessor.cpp
     src/audio/IREngine.cpp
     src/ui/MainWindow.cpp)
-target_link_libraries(guitar-hero PRIVATE
+target_link_libraries(ampulse PRIVATE
     NAM imgui
     ${JACK_LIBRARIES} ${SNDFILE_LIBRARIES} ${ZITA_LIBRARIES})
-target_include_directories(guitar-hero PRIVATE src)
+target_include_directories(ampulse PRIVATE src)
 ```
 
 ---
@@ -254,7 +254,7 @@ git submodule add https://github.com/ocornut/imgui deps/imgui
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j$(nproc)
-./build/guitar-hero
+./build/ampulse
 ```
 
 ---
